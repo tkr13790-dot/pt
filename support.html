@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUPPORT | PUZZLE TRIPPER</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Noto+Serif+JP:wght@300;400&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+    <style>
+        /* Base Settings */
+        :root { --gold: #d4af37; --black: #080808; --text-main: #111; --text-sub: #666; --white: #fff; --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1); }
+        body { margin: 0; font-family: 'Noto Serif JP', serif; color: var(--text-main); background: #fff; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+        a { text-decoration: none; color: inherit; }
+        input, textarea { -webkit-appearance: none; border-radius: 0; }
+        
+        /* Header */
+        #global-header { position: fixed; top: 0; left: 0; width: 100%; height: 90px; display: flex; justify-content: space-between; align-items: center; padding: 0 5%; z-index: 200; box-sizing: border-box; background-color: rgba(255,255,255,0.95); box-shadow: 0 1px 0 rgba(0,0,0,0.05); }
+        .header-logo { display: flex; align-items: center; height: 100%; }
+        .header-logo img { height: 30px; width: auto; }
+        .menu-trigger { cursor: pointer; font-family: 'Cinzel', serif; font-size: 0.75rem; letter-spacing: 0.15em; display: flex; align-items: center; gap: 12px; color: var(--black); }
+        .menu-line { width: 40px; height: 1px; background: var(--black); display: block; }
+
+        /* Menu Overlay */
+        #menu-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: #000; z-index: 190; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.6s var(--ease-apple); }
+        #menu-overlay.open { opacity: 1; pointer-events: auto; }
+        .menu-items { list-style: none; padding: 0; text-align: center; }
+        .menu-items li { margin: 2vh 0; overflow: hidden; }
+        .menu-link { display: block; font-family: 'Cinzel', serif; font-size: 2.5rem; color: #fff; transform: translateY(100%); transition: transform 0.6s var(--ease-apple); }
+        .menu-jp { display: block; font-family: 'Noto Serif JP', serif; font-size: 0.9rem; color: #666; margin-top: 5px; font-weight: 300; }
+        #menu-overlay.open .menu-link { transform: translateY(0); }
+
+        /* Content */
+        .container { padding: 150px 5% 100px; max-width: 800px; margin: 0 auto; }
+        .page-title { font-family: 'Cinzel', serif; font-size: 3rem; text-align: center; margin-bottom: 80px; letter-spacing: 0.1em; font-weight: 400; }
+        
+        .faq-section { margin-bottom: 80px; }
+        .faq-item { border-bottom: 1px solid #eee; padding: 24px 0; }
+        .question { font-weight: 500; margin-bottom: 12px; cursor: pointer; font-family: 'Noto Serif JP'; font-size: 1.05rem; }
+        .answer { font-size: 0.9rem; color: #666; line-height: 1.9; }
+        
+        .form-group { margin-bottom: 30px; }
+        label { display: block; margin-bottom: 10px; font-size: 0.8rem; letter-spacing: 0.2em; font-family: 'Cinzel'; }
+        input, textarea { width: 100%; padding: 16px; border: 1px solid #ddd; font-family: inherit; box-sizing: border-box; transition: 0.3s; font-size: 1rem; background: #fafafa; }
+        input:focus, textarea:focus { border-color: var(--black); outline: none; background: #fff; }
+        textarea { height: 180px; resize: vertical; }
+        button { background: var(--black); color: #fff; border: none; padding: 18px 60px; font-family: 'Cinzel', serif; letter-spacing: 0.2em; cursor: pointer; display: block; margin: 0 auto; border-radius: 50px; transition: 0.3s; }
+        button:hover { opacity: 0.8; }
+        
+        footer { text-align: center; padding: 50px; font-size: 0.8rem; color: #999; border-top: 1px solid #eee; }
+
+        /* Transition Loader */
+        #transition-loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; display: flex; justify-content: center; align-items: center; opacity: 1; pointer-events: auto; transition: opacity 0.5s ease; }
+        #transition-loader.active { opacity: 1; pointer-events: auto; }
+        .split-logo-wrapper { position: relative; width: 100px; height: 100px; }
+        .split-part { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; filter: invert(1); }
+        .split-part.top { clip-path: inset(0 0 50% 0); z-index: 2; transform: translateY(-30px); opacity: 0; }
+        .split-part.bottom { clip-path: inset(50% 0 0 0); z-index: 1; opacity: 0; }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .container { padding: 120px 6% 80px; }
+            .page-title { font-size: 2.2rem; margin-bottom: 50px; }
+            .faq-item { padding: 20px 0; }
+            .question { font-size: 1rem; }
+            .menu-link { font-size: 2rem; }
+            button { width: 100%; padding: 16px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="transition-loader" class="active">
+        <div class="split-logo-wrapper">
+            <img src="PTR.png" class="split-part top">
+            <img src="PTR.png" class="split-part bottom">
+        </div>
+    </div>
+
+    <header id="global-header">
+        <a href="index.html" class="header-logo transition-link"><img src="PTR.png" alt="PUZZLE TRIPPER"></a>
+        <div class="menu-trigger" onclick="toggleMenu()">MENU <span class="menu-line"></span></div>
+    </header>
+
+    <div id="menu-overlay">
+        <ul class="menu-items">
+            <li><a href="index.html" class="menu-link transition-link">TOP<span class="menu-jp">ホーム</span></a></li>
+            <li><a href="collection.html" class="menu-link transition-link">COLLECTION<span class="menu-jp">商品一覧</span></a></li>
+            <li><a href="media.html" class="menu-link transition-link">MEDIA<span class="menu-jp">メディア掲載・ニュース</span></a></li>
+            <li><a href="voice.html" class="menu-link transition-link">VOICE<span class="menu-jp">購入者の声</span></a></li>
+            <li><a href="legal.html" class="menu-link transition-link">LEGAL<span class="menu-jp">特定商取引法に基づく表記</span></a></li>
+            <li><a href="support.html" class="menu-link transition-link" style="color:var(--gold);">SUPPORT<span class="menu-jp">お問い合わせ</span></a></li>
+        </ul>
+    </div>
+
+    <div class="container">
+        <h1 class="page-title">SUPPORT</h1>
+        <div class="faq-section">
+            <div class="faq-item">
+                <div class="question">Q. どのような仕組みで旅行に行けるのですか？</div>
+                <div class="answer">パズルの中に同梱されているシリアルコードを、専用サイトで入力していただくことで、抽選または交換が可能になります。</div>
+            </div>
+            <div class="faq-item">
+                <div class="question">Q. 発送までどのくらいかかりますか？</div>
+                <div class="answer">通常、ご注文から3営業日以内に発送いたします。</div>
+            </div>
+        </div>
+        <form>
+            <div class="form-group"><label>NAME</label><input type="text" placeholder="お名前"></div>
+            <div class="form-group"><label>EMAIL</label><input type="email" placeholder="メールアドレス"></div>
+            <div class="form-group"><label>MESSAGE</label><textarea placeholder="お問い合わせ内容"></textarea></div>
+            <button type="submit">SEND</button>
+        </form>
+    </div>
+    <footer>&copy; 2025 PUZZLE TRIPPER</footer>
+
+    <script>
+        // Page Load Animation
+        window.onload = function() {
+            const tl = gsap.timeline();
+            tl.to('.split-part.bottom', { opacity: 1, duration: 0.1 })
+              .to('.split-part.top', { opacity: 1, y: 0, duration: 0.8, ease: "bounce.out" })
+              .to('#transition-loader', { opacity: 0, duration: 0.5, delay: 0.2, onComplete:()=>{ document.getElementById('transition-loader').style.display='none'; } });
+        }
+
+        // Link Click Animation
+        document.querySelectorAll('.transition-link, .header-logo').forEach(link => {
+            link.addEventListener('click', function(e) {
+                const target = this.closest('a').getAttribute('href');
+                if(target === "#" || target.includes(window.location.pathname.split('/').pop())) return;
+                e.preventDefault();
+                
+                document.getElementById('transition-loader').style.display='flex';
+                gsap.to('#transition-loader', { opacity: 1, duration: 0.1 }); // Show container
+                
+                const tl = gsap.timeline();
+                tl.to('.split-part.bottom', { opacity: 1, duration: 0.1 })
+                  .to('.split-part.top', { opacity: 1, y: 0, duration: 0.8, ease: "bounce.out" })
+                  .to({}, { duration: 0.5 }) 
+                  .call(() => { window.location.href = target; });
+            });
+        });
+
+        function toggleMenu() {
+            const overlay = document.getElementById('menu-overlay');
+            const items = document.querySelectorAll('.menu-link');
+            overlay.classList.toggle('open');
+            if(overlay.classList.contains('open')){ gsap.to(items, {y: 0, duration: 0.8, stagger: 0.1, ease: "power3.out"}); } 
+            else { gsap.to(items, {y: '100%', duration: 0.5, ease: "power3.in"}); }
+        }
+    </script>
+</body>
+</html>

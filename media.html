@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDIA | PUZZLE TRIPPER</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Noto+Serif+JP:wght@200;300;400&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+
+    <style>
+        /* Base Settings */
+        :root {
+            --gold: #d4af37;
+            --black: #080808;
+            --text-main: #1d1d1f;
+            --text-sub: #666;
+            --white: #fff;
+            --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--white);
+            color: var(--text-main);
+            font-family: 'Noto Serif JP', serif;
+            -webkit-font-smoothing: antialiased;
+            opacity: 0; transition: opacity 0.8s ease;
+            line-height: 1.8;
+        }
+        body.loaded { opacity: 1; }
+
+        a { text-decoration: none; color: inherit; transition: opacity 0.3s; }
+        a:hover { opacity: 0.6; }
+
+        /* Header */
+        #global-header {
+            position: fixed; top: 0; left: 0; width: 100%; height: 90px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 5%; z-index: 200; box-sizing: border-box;
+            background-color: rgba(255,255,255,0.95);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .header-logo { 
+            font-family: 'Cinzel', serif; font-size: 1.2rem; font-weight: 600; letter-spacing: 0.1em; color: var(--black); 
+        }
+
+        .menu-trigger { 
+            cursor: pointer; font-family: 'Cinzel', serif; font-size: 0.75rem; letter-spacing: 0.15em;
+            display: flex; align-items: center; gap: 12px; color: var(--black);
+        }
+        .menu-line { width: 40px; height: 1px; background: var(--black); display: block; }
+
+        /* Fullscreen Menu */
+        #menu-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+            background: #000; z-index: 190;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.6s var(--ease-apple);
+        }
+        #menu-overlay.open { opacity: 1; pointer-events: auto; }
+        .menu-items { list-style: none; padding: 0; text-align: center; }
+        .menu-items li { margin: 2vh 0; overflow: hidden; }
+        .menu-link {
+            display: block; font-family: 'Cinzel', serif; font-size: 2.5rem; color: #fff;
+            transform: translateY(100%); transition: transform 0.6s var(--ease-apple);
+        }
+        .menu-jp { display: block; font-family: 'Noto Serif JP', serif; font-size: 0.9rem; color: #666; margin-top: 5px; font-weight: 300; }
+        #menu-overlay.open .menu-link { transform: translateY(0); }
+
+        /* Page Content */
+        .page-hero { padding: 160px 5% 80px; text-align: center; }
+        .page-title { font-family: 'Cinzel', serif; font-size: 3rem; letter-spacing: 0.1em; margin-bottom: 20px; font-weight: 400; }
+        .page-desc { color: var(--text-sub); font-size: 1rem; letter-spacing: 0.05em; }
+
+        .news-container { max-width: 900px; margin: 0 auto 120px; padding: 0 5%; }
+        .news-item { display: block; padding: 40px 0; border-bottom: 1px solid #eee; transition: all 0.4s var(--ease-apple); }
+        .news-item:first-child { border-top: 1px solid #eee; }
+        .news-item:hover { transform: translateX(10px); }
+        .news-meta { display: flex; gap: 20px; margin-bottom: 10px; font-size: 0.85rem; color: #999; font-family: 'Cinzel', serif; letter-spacing: 0.05em; }
+        .news-tag { color: var(--gold); }
+        .news-title { font-size: 1.4rem; font-weight: 400; margin: 0; line-height: 1.6; }
+
+        .press-kit { background-color: #f5f5f7; padding: 100px 5%; text-align: center; }
+        .kit-title { font-family: 'Cinzel', serif; font-size: 1.5rem; margin-bottom: 20px; }
+        .btn-download { display: inline-block; padding: 15px 40px; border: 1px solid var(--black); color: var(--black); font-family: 'Cinzel', serif; font-size: 0.8rem; letter-spacing: 0.1em; margin-top: 20px; border-radius: 50px; transition: 0.3s; }
+        .btn-download:hover { background: var(--black); color: var(--white); }
+
+        .fade-up { opacity: 0; transform: translateY(30px); transition: all 1s var(--ease-apple); }
+        .in-view { opacity: 1; transform: translateY(0); }
+
+        footer { padding: 80px; text-align: center; font-size: 0.8rem; color: #999; border-top: 1px solid #eee; }
+
+        .media-video { width: 100%; max-height: 460px; overflow: hidden; margin-top: 90px; }
+        .media-video video { width: 100%; display: block; object-fit: cover; }
+
+        /* ★ Transition Loader (Split Logo) */
+        #transition-loader { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; 
+            display: flex; justify-content: center; align-items: center; 
+            opacity: 0; pointer-events: none; transition: opacity 0.5s ease;
+        }
+        #transition-loader.active { opacity: 1; pointer-events: auto; }
+        .split-logo-wrapper { position: relative; width: 100px; height: 100px; }
+        .split-part { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; filter: invert(1); }
+        .split-part.top { clip-path: inset(0 0 50% 0); z-index: 2; transform: translateY(-30px); opacity: 0; }
+        .split-part.bottom { clip-path: inset(50% 0 0 0); z-index: 1; opacity: 0; }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .page-hero { padding: 120px 6% 60px; }
+            .page-title { font-size: 2.2rem; }
+            .news-item { padding: 30px 0; }
+            .news-title { font-size: 1.1rem; line-height: 1.8; }
+            .news-meta { flex-direction: column; gap: 5px; font-size: 0.8rem; }
+            .menu-link { font-size: 2rem; }
+            .btn-download { width: 100%; box-sizing: border-box; }
+        }
+    </style>
+</head>
+<body>
+    <div id="transition-loader" class="active">
+        <div class="split-logo-wrapper">
+            <img src="PTR.png" class="split-part top">
+            <img src="PTR.png" class="split-part bottom">
+        </div>
+    </div>
+
+    <header id="global-header">
+        <a href="index.html" class="header-logo">PUZZLE TRIPPER</a>
+        <div class="menu-trigger" onclick="toggleMenu()">MENU <span class="menu-line"></span></div>
+    </header>
+
+    <div id="menu-overlay">
+        <ul class="menu-items">
+            <li><a href="index.html" class="menu-link transition-link">TOP<span class="menu-jp">ホーム</span></a></li>
+            <li><a href="collection.html" class="menu-link transition-link">COLLECTION<span class="menu-jp">商品一覧</span></a></li>
+            <li><a href="media.html" class="menu-link transition-link" style="color:var(--gold);">MEDIA<span class="menu-jp">メディア掲載</span></a></li>
+            <li><a href="voice.html" class="menu-link transition-link">VOICE<span class="menu-jp">購入者の声</span></a></li>
+            <li><a href="legal.html" class="menu-link transition-link">LEGAL<span class="menu-jp">特定商取引法に基づく表記</span></a></li>
+            <li><a href="support.html" class="menu-link transition-link">SUPPORT<span class="menu-jp">Q&A・お問い合わせ</span></a></li>
+        </ul>
+    </div>
+
+    <div class="media-video fade-up">
+        <video src="369.MP4" autoplay muted loop playsinline class="lazy-video"></video>
+    </div>
+
+    <div class="page-hero fade-up">
+        <h1 class="page-title">MEDIA & NEWS</h1>
+        <p class="page-desc">PUZZLE TRIPPERの軌跡と、最新のお知らせ。</p>
+    </div>
+
+    <div class="news-container">
+        <a href="#" class="news-item fade-up">
+            <div class="news-meta"><span class="news-date">2025.12.10</span><span class="news-tag">PRESS RELEASE</span></div>
+            <h3 class="news-title">ブランドローンチのお知らせ：<br>「旅するパズル」PUZZLE TRIPPER、本日より事前予約開始。</h3>
+        </a>
+        <a href="#" class="news-item fade-up">
+            <div class="news-meta"><span class="news-date">2025.12.05</span><span class="news-tag">MEDIA</span></div>
+            <h3 class="news-title">雑誌「Discover Japan」1月号にて、<br>次世代のギフトとして紹介されました。</h3>
+        </a>
+        <a href="#" class="news-item fade-up">
+            <div class="news-meta"><span class="news-date">2025.11.20</span><span class="news-tag">EVENT</span></div>
+            <h3 class="news-title">銀座 蔦屋書店にてポップアップストアを開催。<br>実際にピースの質感をお試しいただけます。</h3>
+        </a>
+        <a href="#" class="news-item fade-up">
+            <div class="news-meta"><span class="news-date">2025.11.01</span><span class="news-tag">INFO</span></div>
+            <h3 class="news-title">公式サイトをリニューアルオープンいたしました。</h3>
+        </a>
+    </div>
+
+    <section class="press-kit fade-up">
+        <h3 class="kit-title">PRESS KIT</h3>
+        <p style="font-size: 0.9rem; color: #666;">メディア関係者様向けのロゴ、高解像度画像素材はこちらからダウンロードいただけます。</p>
+        <a href="#" class="btn-download">DOWNLOAD ASSETS</a>
+    </section>
+
+    <footer>&copy; 2025 PUZZLE TRIPPER All Rights Reserved.</footer>
+
+    <script>
+        const loader = document.getElementById('transition-loader');
+        const currentPage = window.location.pathname.split('/').pop();
+
+        window.addEventListener('load', () => {
+            document.body.classList.add('loaded');
+            initScrollObserver();
+            const tl = gsap.timeline();
+            tl.to('.split-part.bottom', { opacity: 1, duration: 0.1 })
+              .to('.split-part.top', { opacity: 1, y: 0, duration: 0.8, ease: "bounce.out" })
+              .to('#transition-loader', { opacity: 0, duration: 0.5, delay: 0.2, onComplete: () => {
+                    loader.classList.remove('active');
+                    loader.style.display = 'none';
+                } 
+              });
+              
+            // Lazy load video
+            const lazyVideos = document.querySelectorAll('.lazy-video');
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries, obs) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.play();
+                        } else {
+                            entry.target.pause();
+                        }
+                    });
+                });
+                lazyVideos.forEach(v => observer.observe(v));
+            }
+        });
+
+        document.querySelectorAll('.transition-link, .header-logo').forEach(link => {
+            link.addEventListener('click', function(e) {
+                const anchor = this.closest('a');
+                if(!anchor) return;
+                const href = anchor.getAttribute('href');
+                if(!href || href === '#' || href === currentPage) return;
+                e.preventDefault();
+                loader.style.display = 'flex';
+                loader.classList.add('active');
+                gsap.to('#transition-loader', { opacity: 1, duration: 0.3, onComplete: () => { window.location.href = href; } });
+            });
+        });
+
+        function toggleMenu() {
+            const overlay = document.getElementById('menu-overlay');
+            const items = document.querySelectorAll('.menu-link');
+            overlay.classList.toggle('open');
+            if(overlay.classList.contains('open')){ gsap.to(items, {y: 0, duration: 0.8, stagger: 0.1, ease: "power3.out"}); } 
+            else { gsap.to(items, {y: '100%', duration: 0.5, ease: "power3.in"}); }
+        }
+        function initScrollObserver() {
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('in-view'); obs.unobserve(entry.target); } });
+            }, { root: null, rootMargin: '0px', threshold: 0.1 });
+            document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+        }
+    </script>
+</body>
+</html>

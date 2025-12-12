@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COLLECTION | PUZZLE TRIPPER</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Noto+Serif+JP:wght@300;400&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+    <style>
+        :root { --gold: #d4af37; }
+        body { margin: 0; font-family: 'Noto Serif JP', serif; color: #111; background: radial-gradient(circle at top,#fefefe,#f4f4f4); opacity: 0; transition: opacity 0.5s ease; }
+        body.loaded { opacity: 1; }
+        a { text-decoration: none; color: inherit; }
+        
+        /* Header */
+        #global-header { position: fixed; top: 0; left: 0; width: 100%; height: 90px; display: flex; justify-content: space-between; align-items: center; padding: 0 5%; z-index: 200; box-sizing: border-box; background-color: rgba(255,255,255,0.9); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(0,0,0,0.04); }
+        .header-logo { display: flex; align-items: center; height: 100%; }
+        .header-logo img { height: 30px; width: auto; }
+        .menu-trigger { cursor: pointer; font-family: 'Cinzel', serif; font-size: 0.75rem; letter-spacing: 0.15em; display: flex; align-items: center; gap: 12px; color: #000; }
+        .menu-line { width: 40px; height: 1px; background: #000; display: block; }
+
+        /* Transition Loader */
+        #transition-loader { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; 
+            display: flex; justify-content: center; align-items: center; 
+            opacity: 0; pointer-events: none; transition: opacity 0.5s ease;
+        }
+        #transition-loader.active { opacity: 1; pointer-events: auto; }
+        .split-logo-wrapper { position: relative; width: 100px; height: 100px; }
+        .split-part { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; filter: invert(1); }
+        .split-part.top { clip-path: inset(0 0 50% 0); z-index: 2; transform: translateY(-30px); opacity: 0; }
+        .split-part.bottom { clip-path: inset(50% 0 0 0); z-index: 1; opacity: 0; }
+
+        /* Menu Overlay */
+        #menu-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: #000; z-index: 190; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.6s cubic-bezier(0.25, 0.1, 0.25, 1); }
+        #menu-overlay.open { opacity: 1; pointer-events: auto; }
+        .menu-items { list-style: none; padding: 0; text-align: center; }
+        .menu-items li { margin: 2vh 0; overflow: hidden; }
+        .menu-link { display: block; font-family: 'Cinzel', serif; font-size: 2.5rem; color: #fff; transform: translateY(100%); transition: transform 0.6s cubic-bezier(0.25, 0.1, 0.25, 1); }
+        .menu-jp { display: block; font-family: 'Noto Serif JP', serif; font-size: 0.9rem; color: #666; margin-top: 5px; font-weight: 300; }
+        #menu-overlay.open .menu-link { transform: translateY(0); }
+
+        /* Page Layout */
+        .container { padding: 150px 5% 120px; max-width: 1300px; margin: 0 auto; }
+        .page-title { font-family: 'Cinzel', serif; font-size: 3rem; text-align: center; margin-bottom: 20px; letter-spacing: 0.1em; font-weight: 400; }
+        .page-sub { text-align: center; color: #555; margin-bottom: 80px; letter-spacing: 0.08em; font-size: 0.95rem; line-height: 2; }
+
+        /* Product Grid */
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; }
+        
+        /* Product Card Design */
+        .product-card { 
+            background: #05050c; color: #fff; border-radius: 20px; overflow: hidden; 
+            display: flex; flex-direction: column; min-height: 100%; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); 
+            transition: transform 0.4s ease, box-shadow 0.4s ease; 
+        }
+        .product-card:hover { transform: translateY(-10px); box-shadow: 0 30px 60px rgba(0,0,0,0.2); }
+        
+        .product-image { position: relative; overflow: hidden; aspect-ratio: 4 / 3; }
+        .product-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s ease; display: block; }
+        .product-card:hover .product-image img { transform: scale(1.08); }
+        
+        .product-chip { 
+            position: absolute; bottom: 15px; left: 15px; 
+            background: rgba(212,175,55,0.9); color: #000; 
+            font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.2em; 
+            padding: 6px 12px; border-radius: 4px; backdrop-filter: blur(4px);
+        }
+        
+        .product-body { padding: 30px; display: flex; flex-direction: column; gap: 15px; flex: 1; }
+        .product-loc { color: rgba(255,255,255,0.5); font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; }
+        .product-title { font-family: 'Cinzel', serif; font-size: 1.4rem; letter-spacing: 0.05em; margin: 0; font-weight: 500; }
+        .product-desc { 
+            font-size: 0.9rem; color: rgba(255,255,255,0.7); line-height: 1.8; 
+            margin: 5px 0 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; 
+        }
+        
+        .product-footer { 
+            margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); 
+            display: flex; align-items: center; justify-content: space-between; 
+        }
+        .product-price { font-size: 1.1rem; font-weight: 500; font-family: 'Cinzel', serif; letter-spacing: 0.05em; }
+        .product-price span { font-size: 0.7rem; color: rgba(255,255,255,0.5); margin-left: 5px; font-family: 'Noto Serif JP'; }
+        
+        .product-link { 
+            background: none; border: 1px solid rgba(255,255,255,0.3); padding: 8px 16px; border-radius: 50px;
+            color: #fff; font-size: 0.75rem; letter-spacing: 0.1em; cursor: pointer; 
+            transition: all 0.3s ease; font-family: 'Noto Serif JP', serif; 
+        }
+        .product-link:hover { background: #fff; color: #000; border-color: #fff; }
+
+        /* Animation Classes */
+        .fade-in-up { opacity: 0; transform: translateY(30px); animation: fadeUp 0.8s ease forwards; }
+        /* Stagger delays manually or via JS, simple manual here */
+        .fade-in-up:nth-child(1) { animation-delay: 0.1s; }
+        .fade-in-up:nth-child(2) { animation-delay: 0.2s; }
+        .fade-in-up:nth-child(3) { animation-delay: 0.3s; }
+        .fade-in-up:nth-child(4) { animation-delay: 0.4s; }
+        .fade-in-up:nth-child(5) { animation-delay: 0.5s; }
+
+        footer { text-align: center; padding: 50px; font-size: 0.8rem; color: #999; border-top: 1px solid #eee; background: #fff; }
+
+        @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container { padding: 120px 5% 80px; }
+            .page-title { font-size: 2.2rem; }
+            .product-grid { grid-template-columns: 1fr; gap: 30px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="transition-loader">
+        <div class="split-logo-wrapper">
+            <img src="PTR.png" class="split-part top"><img src="PTR.png" class="split-part bottom">
+        </div>
+    </div>
+
+    <header id="global-header">
+        <a href="index.html" class="header-logo transition-link"><img src="PTR.png" alt="PUZZLE TRIPPER"></a>
+        <div class="menu-trigger" onclick="toggleMenu()">MENU <span class="menu-line"></span></div>
+    </header>
+
+    <div id="menu-overlay">
+        <ul class="menu-items">
+            <li><a href="index.html" class="menu-link transition-link">TOP<span class="menu-jp">ホーム</span></a></li>
+            <li><a href="collection.html" class="menu-link transition-link" style="color:#d4af37;">COLLECTION<span class="menu-jp">商品一覧</span></a></li>
+            <li><a href="media.html" class="menu-link transition-link">MEDIA<span class="menu-jp">メディア掲載</span></a></li>
+            <li><a href="voice.html" class="menu-link transition-link">VOICE<span class="menu-jp">購入者の声</span></a></li>
+            <li><a href="legal.html" class="menu-link transition-link">LEGAL<span class="menu-jp">特定商取引法</span></a></li>
+            <li><a href="support.html" class="menu-link transition-link">SUPPORT<span class="menu-jp">お問い合わせ</span></a></li>
+        </ul>
+    </div>
+
+    <div class="container">
+        <h1 class="page-title">THE COLLECTION</h1>
+        <p class="page-sub">世界遺産を旅するように、パズルを通して記憶を紡ぐエディションラインアップ。</p>
+        
+        <div class="product-grid">
+            <div class="product-card fade-in-up" id="mont">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1471623432079-b009d30b6729?auto=format&fit=crop&w=800&q=80" alt="Mont Saint-Michel">
+                    <span class="product-chip">1000 PCS</span>
+                </div>
+                <div class="product-body">
+                    <p class="product-loc">FRANCE / MONT SAINT-MICHEL</p>
+                    <h3 class="product-title">モン・サン・ミシェル</h3>
+                    <p class="product-desc">「西洋の驚異」と称される修道院。潮の満ち引きで表情を変える幻想的な風景を、木製ピースで再現しました。</p>
+                    <div class="product-footer">
+                        <div class="product-price">¥5,000<span>(税込)</span></div>
+                        <button type="button" class="product-link">カートに入れる</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="product-card fade-in-up" id="canyon">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1508264165352-258a6c48d783?auto=format&fit=crop&w=800&q=80" alt="Grand Canyon">
+                    <span class="product-chip">1000 PCS</span>
+                </div>
+                <div class="product-body">
+                    <p class="product-loc">USA / GRAND CANYON</p>
+                    <h3 class="product-title">グランドキャニオン</h3>
+                    <p class="product-desc">360度の絶景が広がるアリゾナの断崖。赤い大地と深い影が織りなすダイナミズムをハイコントラストで閉じ込めました。</p>
+                    <div class="product-footer">
+                        <div class="product-price">¥5,000<span>(税込)</span></div>
+                        <button type="button" class="product-link">カートに入れる</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="product-card fade-in-up" id="machu">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80" alt="Machu Picchu">
+                    <span class="product-chip">1000 PCS</span>
+                </div>
+                <div class="product-body">
+                    <p class="product-loc">PERU / MACHU PICCHU</p>
+                    <h3 class="product-title">マチュピチュ</h3>
+                    <p class="product-desc">アンデスの朝霧に包まれる天空都市。石畳に差す光をエンボス加工で表現し、立体感を演出しました。</p>
+                    <div class="product-footer">
+                        <div class="product-price">¥5,000<span>(税込)</span></div>
+                        <button type="button" class="product-link">カートに入れる</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="product-card fade-in-up" id="fuji">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1473615695634-d284ec918736?auto=format&fit=crop&w=800&q=80" alt="Mount Fuji">
+                    <span class="product-chip">1000 PCS</span>
+                </div>
+                <div class="product-body">
+                    <p class="product-loc">JAPAN / FUJI</p>
+                    <h3 class="product-title">富士山</h3>
+                    <p class="product-desc">四季に染まる富士を、和紙の質感と深い藍で仕上げたジャパンエディション。静謐な空気まで再現します。</p>
+                    <div class="product-footer">
+                        <div class="product-price">¥5,000<span>(税込)</span></div>
+                        <button type="button" class="product-link">カートに入れる</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="product-card fade-in-up" id="giza">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1549880338-65ddcdfd017b?auto=format&fit=crop&w=800&q=80" alt="Giza Pyramid">
+                    <span class="product-chip">1000 PCS</span>
+                </div>
+                <div class="product-body">
+                    <p class="product-loc">EGYPT / GIZA</p>
+                    <h3 class="product-title">ギザのピラミッド</h3>
+                    <p class="product-desc">黄金の砂丘と幾何学の神秘。夕陽に染まるピラミッドをメタリックインクで表現したラグジュアリー仕様。</p>
+                    <div class="product-footer">
+                        <div class="product-price">¥5,000<span>(税込)</span></div>
+                        <button type="button" class="product-link">カートに入れる</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>&copy; 2025 PUZZLE TRIPPER</footer>
+
+    <script>
+        const loader = document.getElementById('transition-loader');
+        const currentPage = window.location.pathname.split('/').pop();
+
+        // Page Load Animation
+        window.onload = function() {
+            document.body.classList.add('loaded');
+            const tl = gsap.timeline();
+            tl.to('.split-part.bottom', { opacity: 1, duration: 0.1 })
+              .to('.split-part.top', { opacity: 1, y: 0, duration: 0.8, ease: "bounce.out" })
+              .to('#transition-loader', { opacity: 0, duration: 0.5, delay: 0.2, onComplete:()=>{
+                    loader.classList.remove('active');
+                    loader.style.display='none';
+                } 
+              });
+        }
+
+        // Link Click Animation
+        document.querySelectorAll('.transition-link, .header-logo').forEach(link => {
+            link.addEventListener('click', function(e) {
+                const anchor = this.closest('a');
+                if(!anchor) return;
+                const href = anchor.getAttribute('href');
+                if(!href || href === "#" || href === currentPage) return;
+                e.preventDefault();
+                loader.style.display='flex';
+                loader.classList.add('active');
+                gsap.to('#transition-loader', { opacity: 1, duration: 0.3, onComplete: () => { window.location.href = href; } });
+            });
+        });
+
+        function toggleMenu() {
+            const overlay = document.getElementById('menu-overlay');
+            const items = document.querySelectorAll('.menu-link');
+            overlay.classList.toggle('open');
+            if(overlay.classList.contains('open')){ gsap.to(items, {y: 0, duration: 0.8, stagger: 0.1, ease: "power3.out"}); } 
+            else { gsap.to(items, {y: '100%', duration: 0.5, ease: "power3.in"}); }
+        }
+    </script>
+</body>
+</html>

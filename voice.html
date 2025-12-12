@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOICE | PUZZLE TRIPPER</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Noto+Serif+JP:wght@300;400&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+    <style>
+        /* Base Settings */
+        :root { --gold: #d4af37; --black: #080808; --text-main: #111; --text-sub: #666; --white: #fff; --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1); }
+        body { margin: 0; font-family: 'Noto Serif JP', serif; color: var(--text-main); background: #fff; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+        a { text-decoration: none; color: inherit; }
+        
+        /* Header */
+        #global-header { position: fixed; top: 0; left: 0; width: 100%; height: 90px; display: flex; justify-content: space-between; align-items: center; padding: 0 5%; z-index: 200; box-sizing: border-box; background-color: rgba(255,255,255,0.95); box-shadow: 0 1px 0 rgba(0,0,0,0.05); }
+        .header-logo { display: flex; align-items: center; height: 100%; }
+        .header-logo img { height: 30px; width: auto; }
+        .menu-trigger { cursor: pointer; font-family: 'Cinzel', serif; font-size: 0.75rem; letter-spacing: 0.15em; display: flex; align-items: center; gap: 12px; color: var(--black); }
+        .menu-line { width: 40px; height: 1px; background: var(--black); display: block; }
+
+        /* Menu Overlay */
+        #menu-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: #000; z-index: 190; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.6s var(--ease-apple); }
+        #menu-overlay.open { opacity: 1; pointer-events: auto; }
+        .menu-items { list-style: none; padding: 0; text-align: center; }
+        .menu-items li { margin: 2vh 0; overflow: hidden; }
+        .menu-link { display: block; font-family: 'Cinzel', serif; font-size: 2.5rem; color: #fff; transform: translateY(100%); transition: transform 0.6s var(--ease-apple); }
+        .menu-jp { display: block; font-family: 'Noto Serif JP', serif; font-size: 0.9rem; color: #666; margin-top: 5px; font-weight: 300; }
+        #menu-overlay.open .menu-link { transform: translateY(0); }
+
+        /* Content */
+        .container { padding: 150px 10% 100px; max-width: 800px; margin: 0 auto; }
+        .page-title { font-family: 'Cinzel', serif; font-size: 3rem; text-align: center; margin-bottom: 100px; letter-spacing: 0.1em; font-weight: 400; }
+        
+        .review-item { margin-bottom: 100px; border-bottom: 1px solid #eee; padding-bottom: 50px; }
+        .review-text { font-size: 1.4rem; line-height: 2; margin-bottom: 30px; font-weight: 300; text-align: justify; }
+        .review-meta { display: flex; justify-content: space-between; color: #999; font-size: 0.9rem; font-family: 'Cinzel', serif; }
+        
+        footer { text-align: center; padding: 50px; font-size: 0.8rem; color: #999; border-top: 1px solid #eee; }
+
+        /* Transition Loader */
+        #transition-loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; display: flex; justify-content: center; align-items: center; opacity: 1; pointer-events: auto; transition: opacity 0.5s ease; }
+        #transition-loader.active { opacity: 1; pointer-events: auto; }
+        .split-logo-wrapper { position: relative; width: 100px; height: 100px; }
+        .split-part { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; filter: invert(1); }
+        .split-part.top { clip-path: inset(0 0 50% 0); z-index: 2; transform: translateY(-30px); opacity: 0; }
+        .split-part.bottom { clip-path: inset(50% 0 0 0); z-index: 1; opacity: 0; }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .container { padding: 120px 6% 80px; }
+            .page-title { font-size: 2.2rem; margin-bottom: 60px; }
+            .review-item { margin-bottom: 60px; padding-bottom: 40px; }
+            .review-text { font-size: 1.1rem; line-height: 1.9; margin-bottom: 20px; }
+            .review-meta { flex-direction: column; gap: 5px; font-size: 0.8rem; }
+            .menu-link { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div id="transition-loader" class="active">
+        <div class="split-logo-wrapper">
+            <img src="PTR.png" class="split-part top">
+            <img src="PTR.png" class="split-part bottom">
+        </div>
+    </div>
+
+    <header id="global-header">
+        <a href="index.html" class="header-logo transition-link"><img src="PTR.png" alt="PUZZLE TRIPPER"></a>
+        <div class="menu-trigger" onclick="toggleMenu()">MENU <span class="menu-line"></span></div>
+    </header>
+
+    <div id="menu-overlay">
+        <ul class="menu-items">
+            <li><a href="index.html" class="menu-link transition-link">TOP<span class="menu-jp">ホーム</span></a></li>
+            <li><a href="collection.html" class="menu-link transition-link">COLLECTION<span class="menu-jp">商品一覧</span></a></li>
+            <li><a href="media.html" class="menu-link transition-link">MEDIA<span class="menu-jp">メディア掲載</span></a></li>
+            <li><a href="voice.html" class="menu-link transition-link" style="color:var(--gold);">VOICE<span class="menu-jp">購入者の声</span></a></li>
+            <li><a href="legal.html" class="menu-link transition-link">LEGAL<span class="menu-jp">特定商取引法</span></a></li>
+            <li><a href="support.html" class="menu-link transition-link">SUPPORT<span class="menu-jp">お問い合わせ</span></a></li>
+        </ul>
+    </div>
+
+    <div class="container">
+        <h1 class="page-title">THE VOICE</h1>
+        <div class="review-item">
+            <p class="review-text">
+                "ありきたりなギフトに飽きていた時、このパズルに出会いました。贈った相手が、箱を開けた瞬間から目を輝かせてくれて、組み上がった後のサプライズでさらに感動してくれました。"
+            </p>
+            <div class="review-meta"><span>THE ORIGIN</span><span>30代 男性</span></div>
+        </div>
+        <div class="review-item">
+            <p class="review-text">
+                "忙しい毎日に、自分へのご褒美として。ピースをはめる音と感触が心地よく、デジタルデトックスの良い時間になりました。そして何より、旅への期待感が日常を変えてくれました。"
+            </p>
+            <div class="review-meta"><span>NOIR EDITION</span><span>20代 女性</span></div>
+        </div>
+    </div>
+    <footer>&copy; 2025 PUZZLE TRIPPER</footer>
+
+    <script>
+        const loader = document.getElementById('transition-loader');
+        const currentPage = window.location.pathname.split('/').pop();
+
+        window.addEventListener('load', () => {
+            const tl = gsap.timeline();
+            tl.to('.split-part.bottom', { opacity: 1, duration: 0.1 })
+              .to('.split-part.top', { opacity: 1, y: 0, duration: 0.8, ease: "bounce.out" })
+              .to('#transition-loader', { opacity: 0, duration: 0.5, delay: 0.2, onComplete: () => {
+                    loader.classList.remove('active');
+                    loader.style.display = 'none';
+                } 
+              });
+        });
+
+        document.querySelectorAll('.transition-link, .header-logo').forEach(link => {
+            link.addEventListener('click', function(e) {
+                const anchor = this.closest('a');
+                if(!anchor) return;
+                const href = anchor.getAttribute('href');
+                if(!href || href === '#' || href === currentPage) return;
+                e.preventDefault();
+                loader.style.display = 'flex';
+                loader.classList.add('active');
+                gsap.to('#transition-loader', { opacity: 1, duration: 0.3, onComplete: () => { window.location.href = href; } });
+            });
+        });
+
+        function toggleMenu() {
+            const overlay = document.getElementById('menu-overlay');
+            const items = document.querySelectorAll('.menu-link');
+            overlay.classList.toggle('open');
+            if(overlay.classList.contains('open')){ gsap.to(items, {y: 0, duration: 0.8, stagger: 0.1, ease: "power3.out"}); } 
+            else { gsap.to(items, {y: '100%', duration: 0.5, ease: "power3.in"}); }
+        }
+    </script>
+</body>
+</html>
